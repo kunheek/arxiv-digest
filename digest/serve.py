@@ -180,6 +180,8 @@ def make_handler(db_path: str, title: str, cfg: dict | None = None, llm=None):
                 con = db.connect(db_path)
                 try:
                     db.log_visit(con, ip, action)
+                    if login_on:  # the account's last visit; visits above stay anonymous
+                        db.seen(con, self._cookie_user())
                 finally:
                     con.close()
             except sqlite3.Error:

@@ -110,7 +110,8 @@ scripts/install.sh --serve --config config.kcvl.yaml --host 0.0.0.0   # http://<
 - **Accounts** (`delivery.login: true`): *Log in* asks only for an ID (any name; a new one
   starts an account). Logged in, ratings, likes and bookmarks are that ID's own and *for you ♥*
   ranks by them (local embeddings, no Claude calls); they don't feed the scorer. There is no
-  password, so anyone who types an ID gets its picks. `run.py --users` lists the IDs.
+  password, so anyone who types an ID gets its picks. `run.py --users` lists the IDs with
+  each one's last visit (the last page load or click while logged in).
 - **Many people at once:** the server answers each request in its own thread, and the database
   runs in SQLite's WAL mode, so clicks never wait on readers or on a daily run. Browsers keep the
   paper index and only re-download it after a run (ETag). Picks are shared: one rating per paper,

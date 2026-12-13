@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS visits (
   PRIMARY KEY (date, visitor)
 );
 CREATE TABLE IF NOT EXISTS users (
-  name TEXT PRIMARY KEY, created_at TEXT
+  name TEXT PRIMARY KEY, created_at TEXT, last_seen TEXT
 );
 CREATE TABLE IF NOT EXISTS user_ratings (
   user TEXT NOT NULL, id TEXT NOT NULL, rating INTEGER NOT NULL, rated_at TEXT, PRIMARY KEY (user, id)
@@ -100,6 +100,8 @@ def connect(path: str = DB_PATH) -> sqlite3.Connection:
     ):
         if col not in have:  # databases created before these scores
             con.execute(f"ALTER TABLE papers ADD COLUMN {col} {ddl}")
+    if "last_seen" not in {r["name"] for r in con.execute("PRAGMA table_info(users)")}:
+        con.execute("ALTER TABLE users ADD COLUMN last_seen TEXT")  # accounts made before it
     return con
 
 
@@ -315,8 +317,18 @@ def login(con: sqlite3.Connection, name: str) -> str:
     if not _NAME.fullmatch(name):
         raise ValueError("ID: 1–32 letters, digits, '.', '_' or '-'")
     with con:
-        con.execute("INSERT OR IGNORE INTO users VALUES (?,?)", (name, _now()))
+        now = _now()
+        con.execute("INSERT OR IGNORE INTO users (name, created_at) VALUES (?,?)", (name, now))
+        con.execute("UPDATE users SET last_seen = ? WHERE name = ?", (now, name))
     return name
+
+
+def seen(con: sqlite3.Connection, name: str) -> None:
+    """Record that account `name` just loaded the site or clicked something (users.last_seen).
+    Unknown names are ignored, so a stale cookie never creates an account."""
+    if name:
+        with con:
+            con.execute("UPDATE users SET last_seen = ? WHERE name = ?", (_now(), name))
 
 
 def known_user(con: sqlite3.Connection, name: str) -> str | None:
@@ -327,7 +339,7 @@ def known_user(con: sqlite3.Connection, name: str) -> str | None:
 
 def user_report(con: sqlite3.Connection) -> str:
     rows = con.execute(
-        "SELECT u.name, u.created_at,"
+        "SELECT u.name, u.created_at, u.last_seen,"
         " (SELECT COUNT(*) FROM user_ratings WHERE user = u.name),"
         " (SELECT COUNT(*) FROM user_likes WHERE user = u.name),"
         " (SELECT COUNT(*) FROM user_bookmarks WHERE user = u.name)"
@@ -335,8 +347,11 @@ def user_report(con: sqlite3.Connection) -> str:
     ).fetchall()
     if not rows:
         return "no accounts yet"
-    out = ["name                              created              rated  liked  saved"]
-    out += [f"{n:32s}  {(c or '')[:19]:19s}  {r:5d}  {l:5d}  {b:5d}" for n, c, r, l, b in rows]
+    out = ["name                              created              last seen            rated  liked  saved"]
+    out += [
+        f"{n:32s}  {(c or '')[:19]:19s}  {(s or '-')[:19]:19s}  {r:5d}  {l:5d}  {b:5d}"
+        for n, c, s, r, l, b in rows
+    ]
     return "\n".join(out)
 
 
