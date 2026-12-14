@@ -347,9 +347,16 @@ def user_report(con: sqlite3.Connection) -> str:
     ).fetchall()
     if not rows:
         return "no accounts yet"
-    out = ["name                              created              last seen            rated  liked  saved"]
+    from zoneinfo import ZoneInfo
+
+    def kst(t):  # stored in the server's local time (_now); shown in KST
+        if not t:
+            return "-"
+        return dt.datetime.fromisoformat(t).astimezone(ZoneInfo("Asia/Seoul")).strftime("%Y-%m-%d %H:%M")
+
+    out = ["name                              created (KST)     last seen (KST)   rated  liked  saved"]
     out += [
-        f"{n:32s}  {(c or '')[:19]:19s}  {(s or '-')[:19]:19s}  {r:5d}  {l:5d}  {b:5d}"
+        f"{n:32s}  {kst(c):16s}  {kst(s):16s}  {r:5d}  {l:5d}  {b:5d}"
         for n, c, s, r, l, b in rows
     ]
     return "\n".join(out)
