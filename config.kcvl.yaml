@@ -23,14 +23,11 @@ interest_profile: |
   This is a lab-wide digest for a computer vision and machine learning lab working on machine (deep) learning for 3D computer vision, generative AI, AI with physics, man-machine interfaces and robotics. Several students read it, so a paper only has to matter to one of the topics below.
 
   Core interests:
-  - Physical AI: physics-based reconstruction and simulation (MPM, deformable and articulated objects, cloth), physics-aware video and 3D generation, differentiable physics, simulation as supervision, physics-neural hybrid models learned from video
-  - 3D hand reconstruction and pose: single and interacting two hands, hand-object and hand-deformable-object interaction, grasping and grasp synthesis, hand texture and shape, egocentric hand tracking, diffusion-based hand pose estimation
+  - Autoregressive diffusion transformers: autoregressive and causal (chunk-wise, streaming) video diffusion, long video generation, KV caching, sparse and dynamics-aware attention, distillation and few-step sampling for real-time generation
+  - World models: video world models and world simulators (interactive, action- or camera-conditioned, egocentric and embodied), long-horizon memory and consistency when a scene is revisited (KV-cache retrieval, compression and compositing), physics-informed and 4D world models, learned particle and neural-operator simulators, world models for planning, reasoning and robot learning
+  - Video diffusion transformers: architecture, training, camera and motion control, video generation with 3D consistency, and efficient inference (caching, distillation, quantization, sparse attention)
   - 3D human body, motion and avatars: reconstruction from images or occlusion, animatable and multi-layered (clothed) Gaussian avatars, egocentric and whole-body motion, controllable and large-scale motion generation (diffusion, flow), motion priors for physics-based character control, human-object interaction
   - Robot learning and embodied AI: dexterous and deformable-object manipulation, whole-body and mobile manipulation, learning from human demonstrations and videos, generalist robot policies and vision-language-action models (VLAs) and how to steer or adapt them, sim-to-real
-  - 3D/4D reconstruction: 3D/2D Gaussian splatting, neural implicit surfaces, dynamic and 4D scenes and surfaces, sparse-view surface reconstruction, 2D-3D inpainting and editing
-  - World models: video world models and world simulators (interactive, action- or camera-conditioned, egocentric and embodied), long-horizon memory and consistency when a scene is revisited (KV-cache retrieval, compression and compositing), physics-informed and 4D world models, learned particle and neural-operator simulators, world models for planning, reasoning and robot learning
-  - Autoregressive diffusion transformers: autoregressive and causal (chunk-wise, streaming) video diffusion, long video generation, KV caching, sparse and dynamics-aware attention, distillation and few-step sampling for real-time generation
-  - Video diffusion transformers: architecture, training, camera and motion control, video generation with 3D consistency, and efficient inference (caching, distillation, quantization, sparse attention)
   - Generative models: diffusion, flow matching and score-based models for images, video, 3D and motion
   - Transformer architecture research: vision transformers (ViT), state space models (SSMs, e.g. Mamba), linear and sparse attention, positional encodings, efficient multimodal LLMs (visual token pruning and sparse vision-language interaction), and other efficient or alternative sequence models
 
@@ -103,7 +100,7 @@ limits:
 
 models:
   scorer: claude-haiku-5-5
-  summarizer: claude-sonnet-5-5
+  summarizer: claude-sonnet-5-6
   score_batch_size: 20
 
 explain:
@@ -111,7 +108,7 @@ explain:
   # the whole PDF and writes down the paper's key information (≈ $0.20 and ~1 min per paper).
   # Saved in the database and shown on both sites; costs are logged in table explain_costs.
   enabled: true            # false hides the button and refuses requests on the local site
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   effort: high             # low | medium | high | xhigh | max
   daily_budget_usd: 5      # the local site refuses new requests once today's cost reaches this; 0 = no cap
 

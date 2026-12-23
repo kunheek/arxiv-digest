@@ -221,7 +221,7 @@ def test_end_to_end(tmp_path, monkeypatch):
     assert "👤 Andrea Vedaldi" in out and "🏛 University of Oxford" in out
     assert "github.com/x/fastdit" in out
     assert "Replaced Old Paper" not in out  # 'replace' filtered out
-    assert "claude-haiku-5-5" in client.calls and "claude-sonnet-5-5" in client.calls
+    assert set(cfg["models"][k] for k in ("scorer", "summarizer")) <= set(client.calls)
     seen = json.loads(state.read_text())
     assert set(seen) == {"2610.00001", "2610.00002", "2610.00003"}
     con = sqlite3.connect(str(tmp_path / "digest.db"))
@@ -856,7 +856,7 @@ def test_explain_cli_stores_explanation_and_logs_cost(tmp_path, monkeypatch):
 
     assert pdfs == ["2610.31642", "2610.00001"]  # versionless: the same row as the site's
     req = client.requests[0]
-    assert req["model"] == "claude-opus-5-5" and req["fallbacks"] == "default"
+    assert req["model"] == run.yaml.safe_load(open(args[1]))["explain"]["model"] and req["fallbacks"] == "default"
     assert req["messages"][0]["content"][0]["type"] == "document"
     assert "Do not review" in req["system"]
     con = db.connect(path)
@@ -966,7 +966,8 @@ def test_about_dialog_follows_config(tmp_path):
     html = site.about_html(cfg)
     for c in cfg["categories"]:
         assert f"<code>{c}</code>" in html
-    assert "Claude Haiku 5.5" in html and "Claude Opus 5.5" in html
+    assert site._model_name(cfg["models"]["scorer"]) in html
+    assert site._model_name(cfg["explain"]["model"]) in html
     assert "a &amp; b" in site.about_html({"interest_profile": "a & b"})  # the profile is escaped
     path = str(tmp_path / "d.db")
     db.connect(path).close()
@@ -1200,3 +1201,47 @@ def test_page_title_and_icon_follow_config():
     assert 'href="favicon-lab.svg"' in lab and 'href="favicon-lab.png"' in lab
     for name in ("favicon.svg", "favicon.png", "favicon-lab.svg", "favicon-lab.png"):
         assert os.path.isfile(os.path.join(site.ASSETS, name))
+
+
+def test_configured_models_have_prices():
+    """An unpriced model would be logged at the wrong cost, which explain.daily_budget_usd relies on."""
+    import yaml
+    from digest.llm import PRICES
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for name in ("config.yaml", "config.kcvl.yaml"):
+        c = yaml.safe_load(open(os.path.join(root, name)))
+        assert {c["models"]["scorer"], c["models"]["summarizer"], c["explain"]["model"]} <= set(PRICES)
+
+
+def test_schema_failure_is_retried():
+    usage = types.SimpleNamespace(input_tokens=1, output_tokens=1)
+    replies = [("schema_enforcement_failed", '{"half": 1}'), ("end_turn", '{"ok": 1}')]
+
+    def create(**kw):
+        stop, text = replies.pop(0)
+        return types.SimpleNamespace(
+            stop_reason=stop, usage=usage, content=[types.SimpleNamespace(type="text", text=text)])
+
+    llm = LLM(types.SimpleNamespace(messages=types.SimpleNamespace(create=create)))
+    assert llm.ask_structured("claude-sonnet-5-6", "s", "u", {}) == {"ok": 1}
+
+
+def test_two_processes_can_upgrade_an_old_database_at_once(tmp_path):
+    """Both see last_seen missing; the one whose ALTER comes second must carry on."""
+    from digest import db
+    path = str(tmp_path / "old.db")
+    old = sqlite3.connect(path)
+    old.execute("CREATE TABLE users (name TEXT PRIMARY KEY, created_at TEXT)")
+    old.commit()
+
+    class Racing(sqlite3.Connection):
+        def execute(self, sql, *a):
+            if sql.startswith("ALTER TABLE users"):
+                old.execute(sql)  # the other process gets there first
+                old.commit()
+            return super().execute(sql, *a)
+
+    con = sqlite3.connect(path, factory=Racing)
+    con.row_factory = sqlite3.Row
+    db._add_column(con, "users", "last_seen", "TEXT")
+    assert "last_seen" in {r["name"] for r in con.execute("PRAGMA table_info(users)")}

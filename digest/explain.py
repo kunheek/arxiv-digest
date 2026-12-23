@@ -80,7 +80,7 @@ def explain(con, pid: str, cfg: dict, llm: LLM) -> dict:
     """Explain one paper the caller has claimed (db.claim_explanation) and store the result.
     On failure the row is marked failed (so the site stops waiting) and the error re-raised."""
     c = cfg.get("explain", {})
-    model = c.get("model", "claude-opus-5-5")
+    model = c.get("model", "claude-opus-5-6")
     try:
         text, cost, usage = llm.ask_document(
             model, SYSTEM, fetch_pdf(pid), PROMPT, effort=c.get("effort", "high")

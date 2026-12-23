@@ -78,6 +78,18 @@ JSON_COLS = (
 )
 
 
+def _add_column(con: sqlite3.Connection, table: str, col: str, ddl: str) -> None:
+    """Add a column to a database created before it existed."""
+    if col in {r["name"] for r in con.execute(f"PRAGMA table_info({table})")}:
+        return
+    try:
+        con.execute(f"ALTER TABLE {table} ADD COLUMN {col} {ddl}")
+    except sqlite3.OperationalError as e:
+        # another process (the site, a daily run) added it since the check above
+        if "duplicate column name" not in str(e):
+            raise
+
+
 def connect(path: str = DB_PATH) -> sqlite3.Connection:
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     # wait up to 30 s for another writer (the daily run, another reader's click) instead of
@@ -92,16 +104,13 @@ def connect(path: str = DB_PATH) -> sqlite3.Connection:
     except sqlite3.OperationalError:
         pass
     con.executescript(SCHEMA)
-    have = {r["name"] for r in con.execute("PRAGMA table_info(papers)")}
     for col, ddl in (
         ("quality", "REAL DEFAULT 5"),
         ("quality_note", "TEXT DEFAULT ''"),
         ("impact", "REAL DEFAULT 0"),
     ):
-        if col not in have:  # databases created before these scores
-            con.execute(f"ALTER TABLE papers ADD COLUMN {col} {ddl}")
-    if "last_seen" not in {r["name"] for r in con.execute("PRAGMA table_info(users)")}:
-        con.execute("ALTER TABLE users ADD COLUMN last_seen TEXT")  # accounts made before it
+        _add_column(con, "papers", col, ddl)
+    _add_column(con, "users", "last_seen", "TEXT")
     return con
 
 

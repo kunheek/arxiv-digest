@@ -13,8 +13,13 @@ import anthropic
 PRICES = {
     "claude-haiku-5-5": (0.10, 0.50),
     "claude-sonnet-5-5": (2.0, 10.0),
+    "claude-sonnet-5-6": (2.0, 10.0),
     "claude-opus-5-5": (4.0, 20.0),
+    "claude-opus-5-6": (4.0, 20.0),
 }
+# A model missing above is counted at the highest price, never as free: explain.daily_budget_usd
+# is enforced from these costs
+UNKNOWN_PRICE = max(PRICES.values())
 # Requests are capped at 32 MB, and base64 makes a PDF 4/3 as big, so bigger PDFs are uploaded
 INLINE_PDF_BYTES = 22 * 1024 * 1024
 
@@ -31,7 +36,7 @@ class LLM:
         """Ask for JSON matching `schema` using structured outputs.
 
         The API constrains the reply to the schema, so it is always valid JSON
-        (unescaped quotes etc. can't break it). Works on Haiku/Sonnet/Opus 5.5.
+        (unescaped quotes etc. can't break it). Works on Haiku 5.5 and Sonnet/Opus 5.5 and 5.6.
         """
         last_err = None
         for attempt in range(4):
@@ -55,6 +60,8 @@ class LLM:
                     raise ValueError("reply was cut off (max_tokens too small)")
                 if resp.stop_reason == "refusal":
                     raise ValueError("model declined this request")
+                if resp.stop_reason == "schema_enforcement_failed":  # 5.6 models; a resend can work
+                    raise ValueError("reply didn't match the schema")
                 text = "".join(b.text for b in resp.content if b.type == "text")
                 return json.loads(text)
             except (
@@ -120,7 +127,7 @@ class LLM:
         return text, cost, resp.usage
 
     def _track(self, model, usage) -> float:
-        pin, pout = PRICES.get(model, (0, 0))
+        pin, pout = PRICES.get(model, UNKNOWN_PRICE)
         cache_read = getattr(usage, "cache_read_input_tokens", 0) or 0
         cache_write = getattr(usage, "cache_creation_input_tokens", 0) or 0
         cost = (

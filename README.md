@@ -47,8 +47,9 @@ scripts/install.sh --serve                              # Mon–Fri 14:03, 16:03
 - **Cron** runs in the system timezone (not your shell's `TZ`); the installer converts
   14:03/16:03/18:03 KST to it (check with `timedatectl`). The 16:03 and 18:03 runs are
   catch-ups in case arXiv's feed was late; they do nothing if an earlier run got today's papers.
-  Cron doesn't catch up on runs missed while the machine was off. Each run `git pull`s first
-  (set `AUTO_PULL=0` in `.env` to stop that).
+  Cron doesn't catch up on runs missed while the machine was off.
+- **Updates:** each run `git pull`s first and, if that brought changes, restarts the local site
+  so it runs the new code and config too (set `AUTO_PULL=0` in `.env` to stop both).
 - **macOS:** `install_launchd.sh` uses launchd rather than cron, because launchd starts a run
   that was due while the Mac slept as soon as it wakes (one due while it was shut down is still
   missed). `--serve` also keeps the local site on http://127.0.0.1:8000, started at login. Keep
@@ -194,7 +195,7 @@ all liked/bookmarked papers. For a `.bib` that stays in sync with your library, 
 Better BibTeX plugin on the `arxiv-digest` collection.
 
 ### Paper explanations (📖)
-Expand a paper on the local site and click **📖 Explain this paper**. Opus 5.5 reads the whole
+Expand a paper on the local site and click **📖 Explain this paper**. Opus 5.6 reads the whole
 PDF, figures included, and writes down its key information: the problem, the key idea, how the
 method works, the main results with the paper's own numbers, what's new, the limitations the
 authors state, and key terms. It is told to report only what the paper says and to write
@@ -245,7 +246,7 @@ authors state, and key terms. It is told to report only what the paper says and 
   `impact_min` if too many ordinary papers get flagged, or set it to 11 to turn this off.
 - **`watch_authors` / `watch_institutions`** add bonuses. Aliases use `|`. Keep them modest.
 - **Cost knobs:** `summarize_top_k`, `enrich_top_n`. Switching the summarizer to
-  `claude-opus-5-5` roughly doubles summary cost.
+  `claude-opus-5-6` roughly doubles summary cost.
 
 ## Notes
 - `state/seen.json` (local) remembers processed papers so nothing is posted twice.

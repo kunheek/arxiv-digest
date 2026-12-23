@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Daily entry point on your own machine (called by a systemd timer or cron on Linux, launchd on macOS).
-#   - pulls config changes you pushed from elsewhere (AUTO_PULL=1)
+#   - pulls config changes you pushed from elsewhere (AUTO_PULL=1) and restarts the local site if any came
 #   - runs the digest inside the project's .venv
 #   - logs to logs/YYYY-MM.log
 #   - posts to Discord if the run fails
@@ -37,11 +37,28 @@ if [ $? -eq 75 ]; then
   exit 0
 fi
 
+# the site loads code and config only at startup, and run.py may upgrade the database under it.
+# Restarts it only if it is running: a site you stopped stays stopped.
+restart_site() {
+  if [ "$(uname)" = Darwin ]; then
+    local job; job="gui/$(id -u)/com.arxiv-digest.serve"
+    launchctl print "$job" 2>/dev/null | grep "state = running" >/dev/null || return 0  # not -q: pipefail
+    launchctl kickstart -k "$job"
+  elif command -v systemctl >/dev/null 2>&1; then
+    export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"  # cron doesn't set it
+    systemctl --user is-active --quiet arxiv-digest-serve.service 2>/dev/null || return 0
+    systemctl --user restart arxiv-digest-serve.service
+  fi && echo "new code or config pulled: restarted the local site" \
+    || echo "WARNING: couldn't restart the local site; restart it by hand"
+}
+
 {
   echo
   echo "===== $(TZ=Asia/Seoul date '+%F %T KST')  run_daily.sh $* ====="
   if [ "${AUTO_PULL:-1}" = "1" ] && [ -d .git ]; then
+    before="$(git rev-parse HEAD)"
     git pull --ff-only --quiet 2>&1 || echo "WARNING: git pull failed; running with local code"
+    [ "$(git rev-parse HEAD)" = "$before" ] || restart_site
   fi
 } >> "$LOG" 2>&1
 
