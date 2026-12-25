@@ -67,13 +67,11 @@ watch_institutions:
   - "Massachusetts Institute of Technology|MIT"
   - "UC Berkeley|University of California, Berkeley"
   - "Carnegie Mellon|CMU"
-  - "ETH Zurich|ETH Zürich"
-  - "Max Planck"
   - "Google DeepMind|Google Research|Google"
   - "Meta|FAIR"
   - NVIDIA
-  - "ByteDance|Seed"
-  - "Alibaba|Tongyi"
+  - Apple
+  - "World Labs"
 
 ranking:
   author_bonus: 3.0        # added if any watched author is on the paper
