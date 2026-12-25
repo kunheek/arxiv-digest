@@ -6,42 +6,39 @@
 
 categories:
   - cs.AI   # Artificial Intelligence
+  - cs.CL   # Computation and Language (LLM architecture, attention)
   - cs.CV   # Computer Vision and Pattern Recognition
   - cs.GR   # Graphics
   - cs.LG   # Machine Learning
-  - cs.RO   # Robotics 
+  # - cs.RO   # Robotics 
   - stat.ML # Machine Learning (statistics)
 
 # "new" = first appearance, "cross" = cross-listed into one of your categories.
 announce_types: [new, cross]
 
-# Written from the lab's research statement and 2026 postdoc call (physical AI, generative AI,
-# world models), its 2023–2026 publications (https://sites.google.com/view/tkkim/publications),
-# and papers members are reading now (world models, autoregressive video diffusion, robot
-# learning). The lab is broad, so the profile is broad too.
 interest_profile: |
-  This is a lab-wide digest for a computer vision and machine learning lab working on machine (deep) learning for 3D computer vision, generative AI, AI with physics, man-machine interfaces and robotics. Several students read it, so a paper only has to matter to one of the topics below.
+  This is a shared digest for a few researchers. They work on video and motion generative models, and on the attention mechanisms and generative modeling foundations behind them. A paper only has to matter to one of the topics below.
 
   Core interests:
-  - Autoregressive diffusion transformers: autoregressive and causal (chunk-wise, streaming) video diffusion, long video generation, KV caching, sparse and dynamics-aware attention, distillation and few-step sampling for real-time generation
-  - World models: video world models and world simulators (interactive, action- or camera-conditioned, egocentric and embodied), long-horizon memory and consistency when a scene is revisited (KV-cache retrieval, compression and compositing), physics-informed and 4D world models, learned particle and neural-operator simulators, world models for planning, reasoning and robot learning
-  - Video diffusion transformers: architecture, training, camera and motion control, video generation with 3D consistency, and efficient inference (caching, distillation, quantization, sparse attention)
-  - 3D human body, motion and avatars: reconstruction from images or occlusion, animatable and multi-layered (clothed) Gaussian avatars, egocentric and whole-body motion, controllable and large-scale motion generation (diffusion, flow), motion priors for physics-based character control, human-object interaction
-  - Robot learning and embodied AI: dexterous and deformable-object manipulation, whole-body and mobile manipulation, learning from human demonstrations and videos, generalist robot policies and vision-language-action models (VLAs) and how to steer or adapt them, sim-to-real
-  - Generative models: diffusion, flow matching and score-based models for images, video, 3D and motion
-  - Transformer architecture research: vision transformers (ViT), state space models (SSMs, e.g. Mamba), linear and sparse attention, positional encodings, efficient multimodal LLMs (visual token pruning and sparse vision-language interaction), and other efficient or alternative sequence models
+  - Video generative models: video diffusion and flow-matching transformers, autoregressive and causal (chunk-wise, streaming) generation, long video generation, video world models, architecture and training, and efficient inference (KV caching, distillation, few-step sampling, quantization, sparse attention)
+  - Applications of video generative models: video editing, camera and motion control, re-rendering and novel views, personalization, interactive simulation, and other tasks solved with a pretrained video model
+  - Motion generative models: human and character motion generation (diffusion, flow, autoregressive), controllable, long-horizon and large-scale motion generation, human-object and multi-person interaction, motion priors
+  - Linear and sparse attention, and LLM model architecture: linear attention, state space models (e.g. Mamba) and other linear RNNs, sparse and hybrid attention, mixture-of-experts, positional encodings, KV-cache and long-context design. Text-only LLM papers count when the contribution is the architecture
+  - Foundations of attention: theory and analysis of how and why attention works, e.g. expressivity, softmax and its alternatives, associative memory (modern Hopfield networks), fast weight programmers, in-context learning mechanisms, attention sinks, and training dynamics
+  - Foundations of generative models: theory and new formulations of diffusion, score-based models, flow matching, autoregressive and one-step/few-step models, e.g. training objectives, samplers, guidance, convergence, generalization and memorization
 
-  Important beyond these topics (read by everyone in the lab):
-  - General-purpose building blocks (architectures, attention, optimizers, training recipes)
-  - Methods that transfer across computer vision, graphics, robotics and deep learning
+  Important beyond these topics:
+  - General-purpose building blocks (architectures, optimizers, normalization, training recipes)
+  - Methods from other fields that clearly transfer to video or motion generation
 
-  Not interested (exclude unless the paper clearly connects to an interest above):
+  Not interested (exclude unless the paper clearly connects to a core interest):
   - Remote sensing and satellite imagery
+  - Medical imaging
   - Adversarial robustness
   - Federated learning
-  - Text-only LLM work: alignment, safety, prompting, agents, reasoning benchmarks
+  - LLM work that is not about the architecture or attention: alignment, safety, prompting, agents, reasoning benchmarks
   - Tabular, time-series and recommender-system methods
-  - Optimization and learning theory with no vision, generation or robotics angle
+  - Optimization and learning theory unrelated to attention or generative models
 
 # Field-wide landmarks: teach the IMPACT score what "everyone in the lab should read this" means.
 broad_examples:
@@ -78,6 +75,7 @@ watch_institutions:
   - Apple
   - "Google DeepMind|Google Research|Google"
   - "Meta|FAIR|Reality Labs"
+  - "World Labs"
 
 ranking:
   author_bonus: 3.0
