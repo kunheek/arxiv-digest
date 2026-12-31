@@ -171,7 +171,7 @@ The taste score is not mixed into the daily ranking: Sonnet still decides what g
 
 ### Zotero
 Papers you **like** or **bookmark** on the local site are pushed to your Zotero library: a
-`preprint` item in the `arxiv-digest` collection, with your digest tags, a child note (TL;DR,
+`preprint` item in the collection set by `zotero.collection` (`Inbox`), with your digest tags, a child note (TL;DR,
 why-you, scores) and a link to the arXiv PDF (no Zotero storage used). Ratings are not pushed.
 A paper already in your library is filed into the collection instead of duplicated, and
 un-liking never deletes anything from Zotero.
@@ -192,7 +192,7 @@ It's built locally by plain code (no network, no LLM) from arXiv's own title, au
 with acronyms such as `{NeRF}` and `{4D}` braced so styles don't lowercase them. When a paper is
 later published at a venue, replace the entry with the venue's. `.venv/bin/python run.py --export-bib refs.bib` writes
 all liked/bookmarked papers. For a `.bib` that stays in sync with your library, use Zotero's
-Better BibTeX plugin on the `arxiv-digest` collection.
+Better BibTeX plugin on that collection.
 
 ### Paper explanations (📖)
 Expand a paper on the local site and click **📖 Explain this paper**. Opus 5.6 reads the whole

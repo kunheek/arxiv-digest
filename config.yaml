@@ -123,7 +123,7 @@ feedback:
 
 zotero:
   # Liked and bookmarked papers are pushed to your Zotero library (needs ZOTERO_API_KEY in .env).
-  collection: arxiv-digest   # created if missing
+  collection: Inbox          # created if missing
   tag: arxiv-digest
   note: true                 # child note with the TL;DR, why-you and scores
   pdf_link: true             # linked-URL attachment to the arXiv PDF (uses no Zotero storage)
